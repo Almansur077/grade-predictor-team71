@@ -9,27 +9,34 @@ st.set_page_config(page_title="Student Grade Predictor", page_icon="🎓", layou
 
 st.markdown("""
 <style>
-.block-container {padding-top: 2rem; max-width: 880px;}
-.hero {background: linear-gradient(135deg,#4F46E5 0%,#7C3AED 60%,#DB2777 100%); color:#fff;
-       border-radius: 20px; padding: 28px 30px; margin-bottom: 18px; box-shadow: 0 10px 30px rgba(79,70,229,.25);}
-.hero h1 {color:#fff; font-size: 2.1rem; margin: 0 0 8px 0; padding: 0;}
-.hero p {color: rgba(255,255,255,.92); font-size: 1.02rem; margin: 0;}
-.chips {margin-top: 14px;}
-.chip {display:inline-block; background: rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.3);
-       padding: 4px 12px; border-radius: 999px; font-size: .85rem; margin: 4px 6px 0 0;}
-h3 {color:#312E81;}
-div[data-testid="stButton"] button {border-radius: 12px; font-weight: 600; transition: all .15s;}
-div[data-testid="stButton"] button:hover {transform: translateY(-1px); box-shadow: 0 4px 12px rgba(79,70,229,.2);}
-div[data-testid="stExpander"] {border-radius: 14px; background:#fff;}
-.result {border-radius: 18px; padding: 22px 26px; margin: 8px 0 6px 0; color:#fff;}
-.result .big {font-size: 3rem; font-weight: 800; line-height: 1;}
-.result .lbl {font-size: .95rem; opacity: .9; margin-bottom: 6px;}
-.result .msg {font-size: 1.02rem; margin-top: 10px;}
-.bar {position: relative; height: 12px; border-radius: 999px; margin: 16px 0 4px 0;
-      background: linear-gradient(90deg,#EF4444 0%,#EF4444 50%,#F59E0B 50%,#F59E0B 60%,#10B981 60%,#10B981 100%);}
-.mark {position:absolute; top:-6px; width: 4px; height: 24px; background:#111827; border-radius: 2px;}
-.ticks {display:flex; justify-content: space-between; font-size:.75rem; color:#6B7280;}
-section[data-testid="stSidebar"] {background: #EEF0FA;}
+html, body, [class*="css"], .stApp, button, input {font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif !important;}
+.block-container {padding-top: 2.2rem; max-width: 900px;}
+.hero {background: radial-gradient(120% 140% at 0% 0%, #1d1d24 0%, #0b0b0f 60%); border: 1px solid #2c2c31;
+       border-radius: 24px; padding: 34px 34px 28px; margin-bottom: 20px;}
+.hero h1 {font-size: 2.5rem; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 10px 0; padding: 0;
+          background: linear-gradient(90deg,#ffffff 0%,#a1a1aa 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;}
+.hero p {color: #a1a1a6; font-size: 1.05rem; line-height: 1.55; margin: 0;}
+.hero b {color: #f5f5f7;}
+.chips {margin-top: 18px;}
+.chip {display:inline-block; background: #1c1c1e; border:1px solid #2c2c31; color:#d1d1d6;
+       padding: 5px 13px; border-radius: 999px; font-size: .82rem; margin: 4px 6px 0 0;}
+h3 {font-weight: 650 !important; letter-spacing: -0.01em;}
+div[data-testid="stButton"] button {border-radius: 980px; font-weight: 500; border: 1px solid #2c2c31; background:#1c1c1e; transition: all .2s;}
+div[data-testid="stButton"] button:hover {border-color:#0A84FF; color:#fff;}
+div[data-testid="stButton"] button[kind="primary"] {background:#0A84FF; border:none; color:#fff; font-weight:600; padding: .6rem 0;}
+div[data-testid="stButton"] button[kind="primary"]:hover {background:#3395ff;}
+div[data-testid="stExpander"] {border-radius: 16px; border: 1px solid #2c2c31; background:#0b0b0f;}
+section[data-testid="stSidebar"] {background: #0b0b0f; border-right: 1px solid #1f1f23;}
+div[data-testid="stMetricValue"] {font-weight: 650; letter-spacing: -0.02em;}
+.result {border-radius: 22px; padding: 26px 30px; margin: 10px 0 6px 0; background:#1c1c1e; border: 1px solid #2c2c31;}
+.result .big {font-size: 3.6rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1;}
+.result .lbl {font-size: .9rem; color:#a1a1a6; margin-bottom: 8px; text-transform: uppercase; letter-spacing: .06em;}
+.result .msg {font-size: 1.02rem; color:#d1d1d6; margin-top: 12px;}
+.bar {position: relative; height: 8px; border-radius: 999px; margin: 18px 0 6px 0;
+      background: linear-gradient(90deg,#FF453A 0%,#FF453A 50%,#FF9F0A 50%,#FF9F0A 60%,#30D158 60%,#30D158 100%);}
+.mark {position:absolute; top:-7px; width: 22px; height: 22px; margin-left:-9px; background:#fff; border-radius: 50%;
+       box-shadow: 0 0 0 4px rgba(255,255,255,.18);}
+.ticks {display:flex; justify-content: space-between; font-size:.75rem; color:#8e8e93;}
 </style>
 """, unsafe_allow_html=True)
 
@@ -152,18 +159,18 @@ if st.button("Predict", type="primary", width="stretch"):
 if "result" in st.session_state:
     g = st.session_state["result"]
     if g < 10:
-        color, msg = "linear-gradient(135deg,#DC2626,#F97316)", "Below 10 means the student is likely to <b>fail</b> the course. This student may need extra support."
+        color, msg = "#FF453A", "Below 10 means the student is likely to <b>fail</b> the course. This student may need extra support."
     elif g < 12:
-        color, msg = "linear-gradient(135deg,#D97706,#F59E0B)", "Close to the pass mark (10). The student will probably pass, but it is worth keeping an eye on them."
+        color, msg = "#FF9F0A", "Close to the pass mark (10). The student will probably pass, but it is worth keeping an eye on them."
     else:
-        color, msg = "linear-gradient(135deg,#059669,#10B981)", "The student is likely to <b>pass</b> the course."
+        color, msg = "#30D158", "The student is likely to <b>pass</b> the course."
     st.markdown(f"""
-<div class="result" style="background:{color}">
+<div class="result">
   <div class="lbl">Predicted final grade</div>
-  <div class="big">{g:.1f} <span style="font-size:1.4rem;font-weight:600">/ 20</span></div>
+  <div class="big" style="color:{color}">{g:.1f} <span style="font-size:1.4rem;font-weight:500;color:#8e8e93">/ 20</span></div>
   <div class="msg">{msg}</div>
 </div>
-<div class="bar"><div class="mark" style="left:calc({g/20*100:.1f}% - 2px)"></div></div>
+<div class="bar"><div class="mark" style="left:{g/20*100:.1f}%"></div></div>
 <div class="ticks"><span>0</span><span>5</span><span>10 · pass</span><span>15</span><span>20</span></div>
 """, unsafe_allow_html=True)
     st.caption(f"On new students the model is wrong by about {metrics['mae']:.1f} points on average, "

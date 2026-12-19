@@ -7,6 +7,32 @@ from features import RAW_COLS, prepare
 
 st.set_page_config(page_title="Student Grade Predictor", page_icon="🎓", layout="centered")
 
+st.markdown("""
+<style>
+.block-container {padding-top: 2rem; max-width: 880px;}
+.hero {background: linear-gradient(135deg,#4F46E5 0%,#7C3AED 60%,#DB2777 100%); color:#fff;
+       border-radius: 20px; padding: 28px 30px; margin-bottom: 18px; box-shadow: 0 10px 30px rgba(79,70,229,.25);}
+.hero h1 {color:#fff; font-size: 2.1rem; margin: 0 0 8px 0; padding: 0;}
+.hero p {color: rgba(255,255,255,.92); font-size: 1.02rem; margin: 0;}
+.chips {margin-top: 14px;}
+.chip {display:inline-block; background: rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.3);
+       padding: 4px 12px; border-radius: 999px; font-size: .85rem; margin: 4px 6px 0 0;}
+h3 {color:#312E81;}
+div[data-testid="stButton"] button {border-radius: 12px; font-weight: 600; transition: all .15s;}
+div[data-testid="stButton"] button:hover {transform: translateY(-1px); box-shadow: 0 4px 12px rgba(79,70,229,.2);}
+div[data-testid="stExpander"] {border-radius: 14px; background:#fff;}
+.result {border-radius: 18px; padding: 22px 26px; margin: 8px 0 6px 0; color:#fff;}
+.result .big {font-size: 3rem; font-weight: 800; line-height: 1;}
+.result .lbl {font-size: .95rem; opacity: .9; margin-bottom: 6px;}
+.result .msg {font-size: 1.02rem; margin-top: 10px;}
+.bar {position: relative; height: 12px; border-radius: 999px; margin: 16px 0 4px 0;
+      background: linear-gradient(90deg,#EF4444 0%,#EF4444 50%,#F59E0B 50%,#F59E0B 60%,#10B981 60%,#10B981 100%);}
+.mark {position:absolute; top:-6px; width: 4px; height: 24px; background:#111827; border-radius: 2px;}
+.ticks {display:flex; justify-content: space-between; font-size:.75rem; color:#6B7280;}
+section[data-testid="stSidebar"] {background: #EEF0FA;}
+</style>
+""", unsafe_allow_html=True)
+
 
 @st.cache_resource
 def load_bundle():
@@ -37,19 +63,25 @@ if "school" not in st.session_state:
     set_values({})
 
 # ---------- header ----------
-st.title("🎓 Student Final Grade Predictor")
-st.write(
-    "This app predicts a secondary-school student's **final Portuguese grade (G3, from 0 to 20)** "
-    "from their background, study habits and lifestyle. It uses our best model from the course "
-    "project, trained on 649 real students from two Portuguese schools."
-)
+st.markdown("""
+<div class="hero">
+  <h1>🎓 Student Final Grade Predictor</h1>
+  <p>This app predicts a secondary-school student's <b>final Portuguese grade (G3, from 0 to 20)</b>
+  from their background, study habits and lifestyle. It uses our best model from the course project,
+  trained on 649 real students from two Portuguese schools.</p>
+  <div class="chips"><span class="chip">🤖 SVR model</span><span class="chip">📊 649 students</span>
+  <span class="chip">⏱ Early warning — no G1/G2</span></div>
+</div>
+""", unsafe_allow_html=True)
 
 with st.sidebar:
     st.header("About the model")
     st.write("**Model:** Support Vector Regression (RBF kernel, C = 3) in a scikit-learn Pipeline with scaling.")
     st.write("**Data:** UCI Student Performance dataset (Portuguese course), 649 students.")
-    st.write(f"**Test RMSE:** {metrics['rmse']:.2f} points  \n**Test MAE:** {metrics['mae']:.2f} points  \n"
-             f"**Test R²:** {metrics['r2']:.2f}")
+    m1, m2 = st.columns(2)
+    m1.metric("Test MAE", f"{metrics['mae']:.2f}")
+    m2.metric("Test RMSE", f"{metrics['rmse']:.2f}")
+    st.metric("Test R²", f"{metrics['r2']:.2f}")
     st.write("The model does **not** use the first- and second-period grades (G1, G2), so it can be "
              "used early in the year to find students who may need help.")
     st.caption("Introduction to Machine Learning · Team 71")
@@ -119,13 +151,21 @@ if st.button("Predict", type="primary", width="stretch"):
 
 if "result" in st.session_state:
     g = st.session_state["result"]
-    st.success(f"### Predicted final grade: {g:.1f} / 20")
     if g < 10:
-        st.error("Below 10 means the student is likely to **fail** the course. This student may need extra support.")
+        color, msg = "linear-gradient(135deg,#DC2626,#F97316)", "Below 10 means the student is likely to <b>fail</b> the course. This student may need extra support."
     elif g < 12:
-        st.warning("Close to the pass mark (10). The student will probably pass, but it is worth keeping an eye on them.")
+        color, msg = "linear-gradient(135deg,#D97706,#F59E0B)", "Close to the pass mark (10). The student will probably pass, but it is worth keeping an eye on them."
     else:
-        st.info("The student is likely to **pass** the course.")
+        color, msg = "linear-gradient(135deg,#059669,#10B981)", "The student is likely to <b>pass</b> the course."
+    st.markdown(f"""
+<div class="result" style="background:{color}">
+  <div class="lbl">Predicted final grade</div>
+  <div class="big">{g:.1f} <span style="font-size:1.4rem;font-weight:600">/ 20</span></div>
+  <div class="msg">{msg}</div>
+</div>
+<div class="bar"><div class="mark" style="left:calc({g/20*100:.1f}% - 2px)"></div></div>
+<div class="ticks"><span>0</span><span>5</span><span>10 · pass</span><span>15</span><span>20</span></div>
+""", unsafe_allow_html=True)
     st.caption(f"On new students the model is wrong by about {metrics['mae']:.1f} points on average, "
                "so treat the result as an early warning, not an exact grade.")
 else:
